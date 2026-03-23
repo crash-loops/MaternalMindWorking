@@ -260,7 +260,7 @@ export default function TrendsScreen() {
         <View style={styles.singleSessionNote}>
           <Ionicons name="information-circle-outline" size={20} color={Colors.textMuted} />
           <Text style={styles.singleSessionText}>
-            Complete at least 2 sessions to see trend charts.
+            Complete at least 2 sessions to unlock trend charts.
           </Text>
         </View>
       )}

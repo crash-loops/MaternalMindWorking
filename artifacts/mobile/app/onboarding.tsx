@@ -1,9 +1,11 @@
+import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
   KeyboardAvoidingView,
+  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -17,18 +19,38 @@ import { Colors } from "@/constants/colors";
 import { useApp } from "@/context/AppContext";
 import { Status } from "@/context/AppContext";
 
+const formatDate = (d: Date) =>
+  d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
 export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
   const { saveProfile } = useApp();
   const [name, setName] = useState("");
   const [status, setStatus] = useState<Status | null>(null);
-  const [date, setDate] = useState("");
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [showPicker, setShowPicker] = useState(false);
   const [saving, setSaving] = useState(false);
   const [step, setStep] = useState(0);
 
+  const defaultDate = (() => {
+    const d = new Date();
+    d.setMonth(d.getMonth() + 3);
+    return d;
+  })();
+
   const canProceedStep0 = name.trim().length > 0;
   const canProceedStep1 = status !== null;
-  const canProceedStep2 = date.trim().length > 0;
+  const canProceedStep2 = selectedDate !== null;
+
+  const handleDateChange = (_event: DateTimePickerEvent, date?: Date) => {
+    if (Platform.OS === "android") setShowPicker(false);
+    if (date) setSelectedDate(date);
+  };
+
+  const handleConfirmDate = () => {
+    if (!selectedDate) setSelectedDate(defaultDate);
+    setShowPicker(false);
+  };
 
   const handleNext = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -39,12 +61,14 @@ export default function OnboardingScreen() {
       await saveProfile({
         name: name.trim(),
         status: status!,
-        date: date.trim(),
+        date: formatDate(selectedDate!),
         onboardingComplete: true,
       });
       router.replace("/(tabs)");
     }
   };
+
+  const isWeb = Platform.OS === "web";
 
   return (
     <KeyboardAvoidingView
@@ -164,18 +188,95 @@ export default function OnboardingScreen() {
                 ? "What is your expected due date?"
                 : "When did you give birth?"}
             </Text>
-            <Text style={styles.cardSubtitle}>Enter as MM/DD/YYYY</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="e.g. 06/15/2025"
-              placeholderTextColor={Colors.textLight}
-              value={date}
-              onChangeText={setDate}
-              keyboardType="numeric"
-              autoFocus
-              returnKeyType="done"
-              onSubmitEditing={canProceedStep2 ? handleNext : undefined}
-            />
+            <Text style={styles.cardSubtitle}>
+              Tap the calendar to select a date
+            </Text>
+
+            <TouchableOpacity
+              style={[
+                styles.dateBtn,
+                selectedDate ? styles.dateBtnSelected : null,
+              ]}
+              onPress={() => {
+                Haptics.selectionAsync();
+                setShowPicker(true);
+              }}
+            >
+              <Ionicons
+                name="calendar-outline"
+                size={20}
+                color={selectedDate ? Colors.primary : Colors.textLight}
+              />
+              <Text
+                style={[
+                  styles.dateBtnText,
+                  selectedDate ? styles.dateBtnTextSelected : null,
+                ]}
+              >
+                {selectedDate ? formatDate(selectedDate) : "Select a date"}
+              </Text>
+              <Ionicons
+                name="chevron-down"
+                size={16}
+                color={selectedDate ? Colors.primary : Colors.textLight}
+              />
+            </TouchableOpacity>
+
+            {isWeb && showPicker && (
+              <View style={styles.webPickerWrapper}>
+                <DateTimePicker
+                  value={selectedDate ?? defaultDate}
+                  mode="date"
+                  display="inline"
+                  onChange={handleDateChange}
+                  themeVariant="light"
+                  accentColor={Colors.primary}
+                  style={{ width: "100%" } as any}
+                />
+                <TouchableOpacity
+                  style={styles.confirmDateBtn}
+                  onPress={handleConfirmDate}
+                >
+                  <Text style={styles.confirmDateBtnText}>Confirm Date</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {!isWeb && Platform.OS === "android" && showPicker && (
+              <DateTimePicker
+                value={selectedDate ?? defaultDate}
+                mode="date"
+                display="default"
+                onChange={handleDateChange}
+              />
+            )}
+
+            {!isWeb && Platform.OS === "ios" && (
+              <Modal
+                visible={showPicker}
+                transparent
+                animationType="slide"
+                onRequestClose={() => setShowPicker(false)}
+              >
+                <View style={styles.modalOverlay}>
+                  <View style={styles.modalSheet}>
+                    <View style={styles.modalHeader}>
+                      <Text style={styles.modalTitle}>Select Date</Text>
+                      <TouchableOpacity onPress={handleConfirmDate}>
+                        <Text style={styles.modalDone}>Done</Text>
+                      </TouchableOpacity>
+                    </View>
+                    <DateTimePicker
+                      value={selectedDate ?? defaultDate}
+                      mode="date"
+                      display="spinner"
+                      onChange={handleDateChange}
+                      textColor={Colors.text}
+                    />
+                  </View>
+                </View>
+              </Modal>
+            )}
           </View>
         )}
 
@@ -292,6 +393,79 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Colors.text,
     backgroundColor: Colors.surface,
+  },
+  dateBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    backgroundColor: Colors.surface,
+  },
+  dateBtnSelected: {
+    borderColor: Colors.primary,
+    backgroundColor: Colors.petal,
+  },
+  dateBtnText: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 16,
+    color: Colors.textLight,
+    flex: 1,
+  },
+  dateBtnTextSelected: {
+    color: Colors.text,
+    fontFamily: "Inter_500Medium",
+  },
+  webPickerWrapper: {
+    marginTop: 16,
+    alignItems: "center",
+    gap: 12,
+  },
+  confirmDateBtn: {
+    backgroundColor: Colors.primary,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 32,
+    alignSelf: "stretch",
+    alignItems: "center",
+  },
+  confirmDateBtnText: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 15,
+    color: "#fff",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "flex-end",
+  },
+  modalSheet: {
+    backgroundColor: Colors.card,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingBottom: 40,
+  },
+  modalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 24,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  modalTitle: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 16,
+    color: Colors.text,
+  },
+  modalDone: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 16,
+    color: Colors.primary,
   },
   optionBtn: {
     flexDirection: "row",

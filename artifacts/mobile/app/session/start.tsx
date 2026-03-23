@@ -27,7 +27,7 @@ export default function SessionStartScreen() {
   const insets = useSafeAreaInsets();
   const { getTodaySessionCount } = useApp();
   const todayCount = getTodaySessionCount();
-  const canStart = todayCount < 2;
+  const canStart = todayCount < 12;
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
 
@@ -92,7 +92,7 @@ export default function SessionStartScreen() {
         <View style={styles.limitBox}>
           <Ionicons name="checkmark-circle" size={20} color={Colors.success} />
           <Text style={styles.limitText}>
-            You've completed your 2 sessions for today.{"\n"}Come back tomorrow!
+            You've completed your 12 sessions for today.{"\n"}Come back tomorrow!
           </Text>
         </View>
       )}

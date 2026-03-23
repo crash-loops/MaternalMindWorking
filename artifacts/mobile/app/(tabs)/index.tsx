@@ -19,7 +19,7 @@ export default function HomeScreen() {
   const { profile, sessions, getTodaySessionCount } = useApp();
 
   const todayCount = getTodaySessionCount();
-  const canStartSession = todayCount < 2;
+  const canStartSession = todayCount < 12;
   const latestSession = sessions[0];
   const last3 = sessions.slice(0, 3);
 
@@ -106,7 +106,7 @@ export default function HomeScreen() {
           </Text>
           <Text style={styles.startSessionSubtitle}>
             {canStartSession
-              ? `${2 - todayCount} session${2 - todayCount === 1 ? "" : "s"} remaining today`
+              ? `${12 - todayCount} session${12 - todayCount === 1 ? "" : "s"} remaining today`
               : "You've completed today's sessions 💕"}
           </Text>
         </View>
@@ -127,7 +127,7 @@ export default function HomeScreen() {
           <Text style={styles.statLabel}>7-day Risk</Text>
         </View>
         <View style={[styles.statCard, { flex: 1 }]}>
-          <Text style={styles.statValue}>{todayCount}/2</Text>
+          <Text style={styles.statValue}>{todayCount}/12</Text>
           <Text style={styles.statLabel}>Today</Text>
         </View>
       </View>
