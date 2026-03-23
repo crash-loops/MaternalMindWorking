@@ -1,0 +1,286 @@
+You are an expert Android developer.
+
+Build a complete Android application (Java, NOT Kotlin) called MaternalMind using a clean, modular structure.
+
+The app should simulate a maternal mental health monitoring system with session-based tracking, AI insights, and personalized support.
+
+---
+
+# 📱 TECH STACK
+
+- Language: Java
+- Min SDK: 24
+- UI: XML + Material Components
+- Database: SQLite (SQLiteOpenHelper)
+- Networking: OkHttp
+- Charts: MPAndroidChart
+
+---
+
+# 🧠 CORE CONCEPT
+
+The app revolves around SESSIONS.
+
+A session = one complete snapshot of user health data.
+
+---
+
+# 🧑‍🤝‍🧑 1. ONBOARDING (FIRST LAUNCH)
+
+Create OnboardingActivity.
+
+Ask:
+- Are you Pregnant or Postpartum
+- Date (EDD or Delivery date)
+
+Store in SQLite table:
+user_profile
+
+---
+
+# 📊 2. SESSION SYSTEM (MAIN FEATURE)
+
+Create:
+Start Session button
+
+---
+
+## SESSION DATA COLLECTION:
+
+During session collect:
+
+- Mood (buttons: Happy, Neutral, Sad, Anxious)
+- Sleep hours (input)
+- Activity level (slider 0–100)
+- Heart Rate (simulated random)
+- Blood Pressure (simulated)
+- Reaction Time (tap test)
+- Assessment score (questionnaire)
+- Voice recording (store file path)
+
+---
+
+# 🗄 DATABASE
+
+Create table:
+sessions
+
+Fields:
+- id
+- mood
+- sleep_hours
+- activity_level
+- heart_rate
+- blood_pressure
+- reaction_time
+- assessment_score
+- voice_path
+- risk_score
+- timestamp
+
+---
+
+# 📈 3. RISK CALCULATION
+
+Create RiskCalculator.java
+
+Formula:
+
+risk =
+0.3 * mood_score +
+0.2 * sleep_score +
+0.2 * assessment_score +
+0.1 * reaction_score +
+0.2 * heart_rate_factor
+
+Normalize to 0–1
+
+---
+
+# 📊 4. FINAL OUTPUT SCREEN
+
+Create:
+SessionResultActivity
+
+Show:
+
+- Risk Level (Low / Moderate / High)
+- Session summary
+- AI Insight
+- Recommendation
+
+Use CardViews with soft UI.
+
+---
+
+# 🤖 5. AI INTEGRATION (IMPORTANT)
+
+Create:
+LLMService.java
+
+---
+
+## IF API KEY IS PROVIDED:
+
+Use OpenRouter API:
+https://openrouter.ai/api/v1/chat/completions
+
+Model:
+mistralai/mistral-7b-instruct
+
+---
+
+## IF API KEY IS EMPTY:
+
+Return random default responses:
+
+1. "You're doing your best. Try to rest and talk to someone you trust ❤️"
+2. "It seems like you've been under stress. Small steps like breathing can help 🌿"
+3. "You are not alone. Take a moment for yourself 💕"
+4. "Your body needs care. Try resting and staying hydrated"
+
+---
+
+# 🤖 MOM-BOT SYSTEM
+
+Create:
+MomBotManager.java
+
+---
+
+Name:
+"Anya 💕"
+
+---
+
+Behavior:
+- Warm tone
+- Uses past session data (last 3 sessions)
+- Example output:
+
+"Hey Mama 💕 I noticed your sleep improved today. That’s a great step forward."
+
+---
+
+# 📊 6. GRAPH FEATURE
+
+Use MPAndroidChart.
+
+Graph:
+- X-axis: sessions
+- Y-axis:
+  - Heart Rate
+  - Mood Score
+
+Title:
+"Heart Rate & Emotional Trend"
+
+---
+
+# 🌍 7. VILLAGE CONNECTOR (UDUPI)
+
+Create SupportActivity.
+
+Show:
+
+- Mental Health Helpline: 9152987821
+- Women Helpline: 181
+- Emergency: 112
+- "Mother Care Circle, Manipal"
+
+---
+
+## TRIGGER:
+If Risk == High → show button:
+"Find Support Near You"
+
+---
+
+# 🧘 8. BREATHING FEATURE
+
+Create BreathingActivity.
+
+---
+
+## TRIGGER:
+If heart_rate > 95:
+
+Prompt:
+"Would you like to calm down?"
+
+---
+
+## IMPLEMENT:
+
+Use Vibrator API:
+
+Pattern:
+- 4 sec ON (inhale)
+- 2 sec OFF (hold)
+- 6 sec ON (exhale)
+
+Repeat for 1 minute
+
+Also show expanding animation.
+
+---
+
+# 🔁 9. SESSION FLOW
+
+1. Start Session
+2. Collect data
+3. Save session
+4. Calculate risk
+5. Generate AI insight
+6. Open SessionResultActivity
+
+---
+
+# 🔒 10. LIMIT SYSTEM
+
+- Max 2 sessions per day
+
+If exceeded:
+Show Toast:
+"You’ve completed today’s sessions 💕"
+
+---
+
+# 🎨 UI DESIGN
+
+- Warm pastel colors
+- Rounded corners
+- Soft fonts (Poppins)
+- Friendly tone
+
+---
+
+# ⚠️ DISCLAIMER
+
+Add everywhere:
+"This app is a screening tool and not a medical diagnosis system."
+
+---
+
+# 📦 OUTPUT REQUIRED
+
+Generate:
+- All Java files
+- All XML layouts
+- SQLite helper
+- AI integration
+- Graph implementation
+
+---
+
+# 🚀 FINAL EXPECTATION
+
+The app must:
+
+✔ Not crash  
+✔ Work without API key  
+✔ Show meaningful output  
+✔ Look warm and professional  
+✔ Be demo-ready  
+
+Build step-by-step with clean struc
